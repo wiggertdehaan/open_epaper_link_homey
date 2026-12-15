@@ -157,6 +157,26 @@ const tag = (over = {}) => ({
   checks.push(['a low battery raises the alarm', dLow.capabilities.alarm_battery === true]);
   checks.push(['a healthy battery does not', d2.capabilities.alarm_battery === false]);
 
+  // Display size, model, colours and rotation always get a value
+  const mDisp = makeManager();
+  const dDisp1 = makeDevice({});
+  await mDisp.processTagUpdate(dDisp1, tag(), {
+    ...TAG_TYPE,
+    name: 'M2 2.9"',
+    colortable: { white: [255, 255, 255], black: [0, 0, 0], red: [255, 0, 0] },
+    rotatebuffer: 1,
+  });
+  checks.push(['display size shows inches and pixels', dDisp1.settings.displaySize === '2.9" (296 × 128 px)']);
+  checks.push(['display colours are listed', dDisp1.settings.displayColours === 'white, black, red']);
+  checks.push(['display rotation is in degrees', dDisp1.settings.displayRotation === '90°']);
+
+  const dDisp2 = makeDevice({});
+  await mDisp.processTagUpdate(dDisp2, tag(), null);
+  checks.push(['an unknown tag type falls back to dashes', dDisp2.settings.displaySize === '-' && dDisp2.settings.displayModel === '-']);
+  const dDisp3 = makeDevice({ displaySize: '2.9" (296 × 128 px)' });
+  await mDisp.processTagUpdate(dDisp3, tag(), null);
+  checks.push(['an unknown tag type keeps an earlier size', dDisp3.settings.displaySize === '2.9" (296 × 128 px)']);
+
   console.log(`temperature 21 with offset -2.5 -> ${d1.capabilities.measure_temperature}`);
   console.log(`last seen rendered as           -> ${seen}`);
   console.log('');

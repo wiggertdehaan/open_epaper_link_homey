@@ -6,6 +6,7 @@ const { http } = require('./lib/http');
 const { decodeRawImage } = require('./lib/rawImage');
 const { createLimiter } = require('./lib/limiter');
 const { normalizeMac } = require('./lib/devices');
+const { describeDisplay } = require('./lib/displayInfo');
 
 // A tag reports why it woke up on every check-in. Pressing a button is one of
 // the reasons, which is how a press reaches the AP at all: the tag has no
@@ -198,7 +199,7 @@ class TagManager {
       await this.UpdateTagImage(device, tag, tagtype);
     }
 
-    await this.updateInfoSettings(device, tag, settings);
+    await this.updateInfoSettings(device, tag, settings, tagtype);
   }
 
   async whenReady(device) {
@@ -229,11 +230,18 @@ class TagManager {
      * The MAC is written as soon as it differs; Last seen changes on every
      * check-in, so it is only refreshed every LAST_SEEN_WRITE_INTERVAL_MS.
      */
-  async updateInfoSettings(device, tag, settings) {
+  async updateInfoSettings(device, tag, settings, tagtype) {
     const next = {
       MACAddress: tag.mac,
       lastSeen: this.formatTimestamp(tag.lastseen),
+      ...describeDisplay(tagtype, device.getStoreValue && device.getStoreValue('model')),
     };
+
+    // A tag type that could not be resolved this time must not wipe what an
+    // earlier check-in already filled in.
+    Object.keys(next).forEach((key) => {
+      if (next[key] === '-' && settings[key] && settings[key] !== '-') delete next[key];
+    });
 
     const changed = Object.keys(next).filter((key) => settings[key] !== next[key]);
     if (changed.length === 0) return;

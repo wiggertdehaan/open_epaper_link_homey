@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "nl.wiggert.OpenEPaperLink",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "platforms": [
@@ -1185,6 +1185,58 @@
           }
         },
         {
+          "id": "displayModel",
+          "type": "label",
+          "label": {
+            "en": "Display model",
+            "nl": "Displaymodel"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The tag type the access point reports for this display.",
+            "nl": "Het tagtype dat het access point voor dit display meldt."
+          }
+        },
+        {
+          "id": "displaySize",
+          "type": "label",
+          "label": {
+            "en": "Display size",
+            "nl": "Displaygrootte"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Diagonal in inches and resolution in pixels, as the display is held upright. Shows only what the access point knows; a dash means it has not reported this tag type yet.",
+            "nl": "Diagonaal in inches en resolutie in pixels, bij rechtopstaand display. Toont alleen wat het access point weet; een streepje betekent dat het dit tagtype nog niet heeft gemeld."
+          }
+        },
+        {
+          "id": "displayColours",
+          "type": "label",
+          "label": {
+            "en": "Display colours",
+            "nl": "Displaykleuren"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The colours this display can show.",
+            "nl": "De kleuren die dit display kan tonen."
+          }
+        },
+        {
+          "id": "displayRotation",
+          "type": "label",
+          "label": {
+            "en": "Display rotation",
+            "nl": "Displayrotatie"
+          },
+          "value": "-",
+          "hint": {
+            "en": "How far the display's framebuffer is turned compared to the upright picture.",
+            "nl": "Hoeveel het framebuffer van het display gedraaid is ten opzichte van het rechtopstaande beeld."
+          }
+        },
+        {
           "id": "temperatureOffset",
           "type": "number",
           "label": {
@@ -1288,6 +1340,58 @@
           "hint": {
             "en": "When the access point last heard from this tag. Tags check in on their own schedule, so this can be hours old without anything being wrong.",
             "nl": "Wanneer het access point deze tag voor het laatst hoorde. Tags checken op hun eigen schema in, dus dit mag uren oud zijn zonder dat er iets mis is."
+          }
+        },
+        {
+          "id": "displayModel",
+          "type": "label",
+          "label": {
+            "en": "Display model",
+            "nl": "Displaymodel"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The tag type the access point reports for this display.",
+            "nl": "Het tagtype dat het access point voor dit display meldt."
+          }
+        },
+        {
+          "id": "displaySize",
+          "type": "label",
+          "label": {
+            "en": "Display size",
+            "nl": "Displaygrootte"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Diagonal in inches and resolution in pixels, as the display is held upright. Shows only what the access point knows; a dash means it has not reported this tag type yet.",
+            "nl": "Diagonaal in inches en resolutie in pixels, bij rechtopstaand display. Toont alleen wat het access point weet; een streepje betekent dat het dit tagtype nog niet heeft gemeld."
+          }
+        },
+        {
+          "id": "displayColours",
+          "type": "label",
+          "label": {
+            "en": "Display colours",
+            "nl": "Displaykleuren"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The colours this display can show.",
+            "nl": "De kleuren die dit display kan tonen."
+          }
+        },
+        {
+          "id": "displayRotation",
+          "type": "label",
+          "label": {
+            "en": "Display rotation",
+            "nl": "Displayrotatie"
+          },
+          "value": "-",
+          "hint": {
+            "en": "How far the display's framebuffer is turned compared to the upright picture.",
+            "nl": "Hoeveel het framebuffer van het display gedraaid is ten opzichte van het rechtopstaande beeld."
           }
         },
         {
@@ -1397,6 +1501,58 @@
           }
         },
         {
+          "id": "displayModel",
+          "type": "label",
+          "label": {
+            "en": "Display model",
+            "nl": "Displaymodel"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The tag type the access point reports for this display.",
+            "nl": "Het tagtype dat het access point voor dit display meldt."
+          }
+        },
+        {
+          "id": "displaySize",
+          "type": "label",
+          "label": {
+            "en": "Display size",
+            "nl": "Displaygrootte"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Diagonal in inches and resolution in pixels, as the display is held upright. Shows only what the access point knows; a dash means it has not reported this tag type yet.",
+            "nl": "Diagonaal in inches en resolutie in pixels, bij rechtopstaand display. Toont alleen wat het access point weet; een streepje betekent dat het dit tagtype nog niet heeft gemeld."
+          }
+        },
+        {
+          "id": "displayColours",
+          "type": "label",
+          "label": {
+            "en": "Display colours",
+            "nl": "Displaykleuren"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The colours this display can show.",
+            "nl": "De kleuren die dit display kan tonen."
+          }
+        },
+        {
+          "id": "displayRotation",
+          "type": "label",
+          "label": {
+            "en": "Display rotation",
+            "nl": "Displayrotatie"
+          },
+          "value": "-",
+          "hint": {
+            "en": "How far the display's framebuffer is turned compared to the upright picture.",
+            "nl": "Hoeveel het framebuffer van het display gedraaid is ten opzichte van het rechtopstaande beeld."
+          }
+        },
+        {
           "id": "temperatureOffset",
           "type": "number",
           "label": {
@@ -1499,6 +1655,58 @@
           "hint": {
             "en": "When the access point last heard from this tag. Tags check in on their own schedule, so this can be hours old without anything being wrong.",
             "nl": "Wanneer het access point deze tag voor het laatst hoorde. Tags checken op hun eigen schema in, dus dit mag uren oud zijn zonder dat er iets mis is."
+          }
+        },
+        {
+          "id": "displayModel",
+          "type": "label",
+          "label": {
+            "en": "Display model",
+            "nl": "Displaymodel"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The tag type the access point reports for this display.",
+            "nl": "Het tagtype dat het access point voor dit display meldt."
+          }
+        },
+        {
+          "id": "displaySize",
+          "type": "label",
+          "label": {
+            "en": "Display size",
+            "nl": "Displaygrootte"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Diagonal in inches and resolution in pixels, as the display is held upright. Shows only what the access point knows; a dash means it has not reported this tag type yet.",
+            "nl": "Diagonaal in inches en resolutie in pixels, bij rechtopstaand display. Toont alleen wat het access point weet; een streepje betekent dat het dit tagtype nog niet heeft gemeld."
+          }
+        },
+        {
+          "id": "displayColours",
+          "type": "label",
+          "label": {
+            "en": "Display colours",
+            "nl": "Displaykleuren"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The colours this display can show.",
+            "nl": "De kleuren die dit display kan tonen."
+          }
+        },
+        {
+          "id": "displayRotation",
+          "type": "label",
+          "label": {
+            "en": "Display rotation",
+            "nl": "Displayrotatie"
+          },
+          "value": "-",
+          "hint": {
+            "en": "How far the display's framebuffer is turned compared to the upright picture.",
+            "nl": "Hoeveel het framebuffer van het display gedraaid is ten opzichte van het rechtopstaande beeld."
           }
         },
         {
@@ -1608,6 +1816,58 @@
           }
         },
         {
+          "id": "displayModel",
+          "type": "label",
+          "label": {
+            "en": "Display model",
+            "nl": "Displaymodel"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The tag type the access point reports for this display.",
+            "nl": "Het tagtype dat het access point voor dit display meldt."
+          }
+        },
+        {
+          "id": "displaySize",
+          "type": "label",
+          "label": {
+            "en": "Display size",
+            "nl": "Displaygrootte"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Diagonal in inches and resolution in pixels, as the display is held upright. Shows only what the access point knows; a dash means it has not reported this tag type yet.",
+            "nl": "Diagonaal in inches en resolutie in pixels, bij rechtopstaand display. Toont alleen wat het access point weet; een streepje betekent dat het dit tagtype nog niet heeft gemeld."
+          }
+        },
+        {
+          "id": "displayColours",
+          "type": "label",
+          "label": {
+            "en": "Display colours",
+            "nl": "Displaykleuren"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The colours this display can show.",
+            "nl": "De kleuren die dit display kan tonen."
+          }
+        },
+        {
+          "id": "displayRotation",
+          "type": "label",
+          "label": {
+            "en": "Display rotation",
+            "nl": "Displayrotatie"
+          },
+          "value": "-",
+          "hint": {
+            "en": "How far the display's framebuffer is turned compared to the upright picture.",
+            "nl": "Hoeveel het framebuffer van het display gedraaid is ten opzichte van het rechtopstaande beeld."
+          }
+        },
+        {
           "id": "temperatureOffset",
           "type": "number",
           "label": {
@@ -1714,6 +1974,58 @@
           }
         },
         {
+          "id": "displayModel",
+          "type": "label",
+          "label": {
+            "en": "Display model",
+            "nl": "Displaymodel"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The tag type the access point reports for this display.",
+            "nl": "Het tagtype dat het access point voor dit display meldt."
+          }
+        },
+        {
+          "id": "displaySize",
+          "type": "label",
+          "label": {
+            "en": "Display size",
+            "nl": "Displaygrootte"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Diagonal in inches and resolution in pixels, as the display is held upright. Shows only what the access point knows; a dash means it has not reported this tag type yet.",
+            "nl": "Diagonaal in inches en resolutie in pixels, bij rechtopstaand display. Toont alleen wat het access point weet; een streepje betekent dat het dit tagtype nog niet heeft gemeld."
+          }
+        },
+        {
+          "id": "displayColours",
+          "type": "label",
+          "label": {
+            "en": "Display colours",
+            "nl": "Displaykleuren"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The colours this display can show.",
+            "nl": "De kleuren die dit display kan tonen."
+          }
+        },
+        {
+          "id": "displayRotation",
+          "type": "label",
+          "label": {
+            "en": "Display rotation",
+            "nl": "Displayrotatie"
+          },
+          "value": "-",
+          "hint": {
+            "en": "How far the display's framebuffer is turned compared to the upright picture.",
+            "nl": "Hoeveel het framebuffer van het display gedraaid is ten opzichte van het rechtopstaande beeld."
+          }
+        },
+        {
           "id": "temperatureOffset",
           "type": "number",
           "label": {
@@ -1816,6 +2128,58 @@
           "hint": {
             "en": "When the access point last heard from this tag. Tags check in on their own schedule, so this can be hours old without anything being wrong.",
             "nl": "Wanneer het access point deze tag voor het laatst hoorde. Tags checken op hun eigen schema in, dus dit mag uren oud zijn zonder dat er iets mis is."
+          }
+        },
+        {
+          "id": "displayModel",
+          "type": "label",
+          "label": {
+            "en": "Display model",
+            "nl": "Displaymodel"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The tag type the access point reports for this display.",
+            "nl": "Het tagtype dat het access point voor dit display meldt."
+          }
+        },
+        {
+          "id": "displaySize",
+          "type": "label",
+          "label": {
+            "en": "Display size",
+            "nl": "Displaygrootte"
+          },
+          "value": "-",
+          "hint": {
+            "en": "Diagonal in inches and resolution in pixels, as the display is held upright. Shows only what the access point knows; a dash means it has not reported this tag type yet.",
+            "nl": "Diagonaal in inches en resolutie in pixels, bij rechtopstaand display. Toont alleen wat het access point weet; een streepje betekent dat het dit tagtype nog niet heeft gemeld."
+          }
+        },
+        {
+          "id": "displayColours",
+          "type": "label",
+          "label": {
+            "en": "Display colours",
+            "nl": "Displaykleuren"
+          },
+          "value": "-",
+          "hint": {
+            "en": "The colours this display can show.",
+            "nl": "De kleuren die dit display kan tonen."
+          }
+        },
+        {
+          "id": "displayRotation",
+          "type": "label",
+          "label": {
+            "en": "Display rotation",
+            "nl": "Displayrotatie"
+          },
+          "value": "-",
+          "hint": {
+            "en": "How far the display's framebuffer is turned compared to the upright picture.",
+            "nl": "Hoeveel het framebuffer van het display gedraaid is ten opzichte van het rechtopstaande beeld."
           }
         },
         {
