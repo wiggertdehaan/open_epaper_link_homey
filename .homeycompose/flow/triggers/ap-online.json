@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "The access point is back online",
+    "nl": "Het access point is weer online"
+  },
+  "hint": {
+    "en": "Fires when the connection is restored after the access point was reported offline. The app retries at most every 5 minutes, so this can be a few minutes late.",
+    "nl": "Gaat af wanneer de verbinding hersteld is nadat het access point als offline was gemeld. De app probeert het minstens elke 5 minuten opnieuw, dus dit kan een paar minuten later zijn."
+  }
+}

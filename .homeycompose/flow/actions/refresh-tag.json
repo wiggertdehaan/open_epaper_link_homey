@@ -1,0 +1,29 @@
+{
+  "title": {
+    "en": "Refresh the tag",
+    "nl": "Ververs de tag"
+  },
+  "titleFormatted": {
+    "en": "Refresh [[Id]]",
+    "nl": "Ververs [[Id]]"
+  },
+  "hint": {
+    "en": "Has the access point build the current content of the tag again, for example to fetch the latest weather. The tag shows the result at its next check-in.",
+    "nl": "Laat het access point de huidige inhoud van de tag opnieuw opbouwen, bijvoorbeeld om het nieuwste weer op te halen. De tag toont het resultaat bij de volgende check-in."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "Id",
+      "title": {
+        "en": "Tag",
+        "nl": "Tag"
+      },
+      "filter": "driver_id=solum-29|solum-154|newton-m3-29|solum-42|m2-29-uc8151|m2-74|tag",
+      "placeholder": {
+        "en": "The tag to refresh",
+        "nl": "De tag die ververst moet worden"
+      }
+    }
+  ]
+}

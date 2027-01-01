@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "Restart the access point",
+    "nl": "Herstart het access point"
+  },
+  "hint": {
+    "en": "Restarts the OpenEPaperLink access point set in the app settings. It is unreachable for a short while afterwards, so flow cards that run in that time fail.",
+    "nl": "Herstart het OpenEPaperLink access point uit de app-instellingen. Het is daarna korte tijd onbereikbaar, dus flowkaarten die dan draaien mislukken."
+  }
+}

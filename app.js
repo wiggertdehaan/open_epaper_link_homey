@@ -36,6 +36,12 @@ const WS_MAX_PAYLOAD_BYTES = 2 * 1024 * 1024;
 const WS_RECONNECT_MIN_MS = 5 * 1000;
 const WS_RECONNECT_MAX_MS = 5 * 60 * 1000;
 
+// How long the AP may be gone before flows are told. Long enough for a restart
+// or a Wi-Fi hiccup to pass unnoticed.
+const AP_OFFLINE_GRACE_MS = 3 * 60 * 1000;
+// Time for one last connection attempt to succeed before reporting it.
+const AP_OFFLINE_CONFIRM_MS = WS_HANDSHAKE_TIMEOUT_MS + 5 * 1000;
+
 class MyApp extends Homey.App {
 
   /**
@@ -86,6 +92,9 @@ class MyApp extends Homey.App {
       this.log('Gateway setting changed to:', this.getGateway());
       this.tagTypes.clear();
       this.reconnectDelayMs = WS_RECONNECT_MIN_MS;
+      // A new address gets the full grace period of its own.
+      this.clearOfflineTimer();
+      if (!this.getGateway()) this.homey.settings.unset('apOffline');
       this.WebSocketReader();
     };
     this.homey.settings.on('set', onGatewayChanged);
@@ -94,10 +103,12 @@ class MyApp extends Homey.App {
     this.reconnectDelayMs = WS_RECONNECT_MIN_MS;
     this.wsIdleTimeoutMs = WS_IDLE_TIMEOUT_MS;
     this.wsPingAfterMs = WS_PING_AFTER_MS;
+    this.apOfflineGraceMs = AP_OFFLINE_GRACE_MS;
+    this.apOfflineConfirmMs = AP_OFFLINE_CONFIRM_MS;
     this.wsWatchdog = this.homey.setInterval(() => this.checkSocket(), WS_WATCHDOG_INTERVAL_MS);
 
-    // Registered before the websocket starts, so the button trigger exists by
-    // the time the first frame arrives.
+    // Registered before the websocket starts, so the triggers exist by the
+    // time the connection opens and the first frame arrives.
     this.initActionCards();
 
     this.WebSocketReader();
@@ -156,7 +167,7 @@ class MyApp extends Homey.App {
     return this.APManager ? this.APManager.apNow() : Date.now();
   }
 
-  // Registers every action card's handler
+  // Registers every action and condition card's handler
   initActionCards() {
     const cardShowLocalJSON = this.homey.flow.getActionCard('show-local-json-template');
     const cardShowRemoteJSON = this.homey.flow.getActionCard('show-remote-jsontemplate');
@@ -171,10 +182,15 @@ class MyApp extends Homey.App {
     const cardShowImage = this.homey.flow.getActionCard('show-image');
     const cardHW01Show3Lines = this.homey.flow.getActionCard('hw01-show-3Lines');
     const cardLedFlash = this.homey.flow.getActionCard('led-flash');
+    const cardRebootAP = this.homey.flow.getActionCard('reboot-ap');
+    const cardRefreshTag = this.homey.flow.getActionCard('refresh-tag');
+    const cardTagCheckingIn = this.homey.flow.getConditionCard('tag-checking-in');
 
     // Held on the app so TagManager can fire it when a tag reports that a
     // button press is what woke it up.
     this.buttonPressedTrigger = this.homey.flow.getDeviceTriggerCard('button-pressed');
+    this.apOfflineTrigger = this.homey.flow.getTriggerCard('ap-offline');
+    this.apOnlineTrigger = this.homey.flow.getTriggerCard('ap-online');
 
     this.registerActionCardHandler(cardShowCurrentDate, this.cardManager.cardShowCurrentDate.bind(this.cardManager));
     this.registerActionCardHandler(cardShowCountDays, this.cardManager.cardShowCountDays.bind(this.cardManager));
@@ -188,6 +204,9 @@ class MyApp extends Homey.App {
     this.registerActionCardHandler(cardShowRemoteJSON, this.cardManager.cardShowRemoteJSON.bind(this.cardManager));
     this.registerActionCardHandler(cardShowLocalJSON, this.cardManager.cardShowLocalJSON.bind(this.cardManager));
     this.registerActionCardHandler(cardLedFlash, this.cardManager.cardLedFlash.bind(this.cardManager));
+    this.registerActionCardHandler(cardRebootAP, this.cardManager.cardRebootAP.bind(this.cardManager));
+    this.registerActionCardHandler(cardRefreshTag, this.cardManager.cardRefreshTag.bind(this.cardManager));
+    this.registerActionCardHandler(cardTagCheckingIn, this.cardManager.cardTagCheckingIn.bind(this.cardManager));
   }
 
   // Logs a failing card and passes the error on, so Homey marks the flow
@@ -198,7 +217,7 @@ class MyApp extends Homey.App {
       try {
         return await handlerFunction(args, state);
       } catch (error) {
-        this.log(`Error executing action card ${card.id || ''}: ${error.message}`);
+        this.log(`Error executing flow card ${card.id || ''}: ${error.message}`);
         throw error;
       }
     });
@@ -361,6 +380,38 @@ class MyApp extends Homey.App {
     }
   }
 
+  clearOfflineTimer() {
+    if (!this.offlineTimer) return;
+    this.homey.clearTimeout(this.offlineTimer);
+    this.offlineTimer = null;
+  }
+
+  /**
+   * Starts the countdown to reporting the AP as offline, unless it is running
+   * or the AP was reported already. That is kept in the settings, so an app
+   * restart does not report the same outage twice.
+   */
+  startOfflineTimer() {
+    if (this.uninitialized || this.offlineTimer || this.homey.settings.get('apOffline')) return;
+
+    this.offlineTimer = this.homey.setTimeout(() => {
+      // Reconnects back off, so the AP may have been back for a while without
+      // the app having noticed. Try once more before saying it is gone.
+      this.offlineTimer = this.homey.setTimeout(() => {
+        this.offlineTimer = null;
+        this.reportApStatus(true);
+      }, this.apOfflineConfirmMs);
+      if (!this.socket) this.WebSocketReader();
+    }, this.apOfflineGraceMs);
+  }
+
+  reportApStatus(offline) {
+    this.log(offline ? 'The AP is offline' : 'The AP is back online');
+    this.homey.settings.set('apOffline', offline);
+    const card = offline ? this.apOfflineTrigger : this.apOnlineTrigger;
+    card.trigger().catch((error) => this.log('Could not fire the AP status trigger:', error.message));
+  }
+
   scheduleReconnect() {
     if (this.uninitialized || this.reconnectTimeout) return;
 
@@ -417,6 +468,9 @@ class MyApp extends Homey.App {
       return;
     }
 
+    // Counts from the first attempt, and stops once a connection opens.
+    this.startOfflineTimer();
+
     const url = `ws://${gateway}/ws`;
     this.log('Connecting to websocket:', url);
     const socket = new WebSocket(url, {
@@ -434,6 +488,8 @@ class MyApp extends Homey.App {
       alive();
       this.reconnectDelayMs = WS_RECONNECT_MIN_MS;
       this.log('websocket connected to', url);
+      this.clearOfflineTimer();
+      if (this.homey.settings.get('apOffline')) this.reportApStatus(false);
     });
 
     socket.on('pong', alive);
@@ -468,6 +524,7 @@ class MyApp extends Homey.App {
       if (this.socket !== socket) return;
       this.socket = null;
       this.log('websocket disconnected');
+      this.startOfflineTimer();
       this.scheduleReconnect();
     });
 
@@ -499,6 +556,8 @@ class MyApp extends Homey.App {
       this.homey.clearTimeout(this.reconnectTimeout);
       this.reconnectTimeout = null;
     }
+
+    this.clearOfflineTimer();
 
     if (this.wsWatchdog) {
       this.homey.clearInterval(this.wsWatchdog);

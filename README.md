@@ -62,9 +62,11 @@ Most of these switch a tag to one of the AP's built-in [content cards](https://g
 | Display 3 lines of text | A title plus three label and value pairs, laid out for 2.9" tags. |
 | (Advanced) Display JSON template | Your own drawing commands, in the AP's [JSON template](https://github.com/OpenEPaperLink/OpenEPaperLink/wiki/Json-template) format. |
 | (Advanced) Display your remote JSON template | The same, fetched from a URL you host (up to 2 MB). |
+| Refresh the tag | Has the AP build the tag's current content again, for example to fetch the latest weather. |
+| Restart the access point | Restarts the AP. It is unreachable for a short while afterwards. |
 | Flash the LED | Flashes the tag's LED in a colour, a number of times per interval, for a number of minutes. A duration of 0 switches it off. See [LED control](https://github.com/OpenEPaperLink/OpenEPaperLink/wiki/Led-control). |
 
-**Display an RSS Feed** is switched off for now, because many RSS feeds made the AP unstable. The card is still listed, but running it fails.
+**Display an RSS Feed** is switched off for now, because many RSS feeds made the AP unstable. The card is no longer offered for new flows, and fails in flows that still use it.
 
 If a card can't do its job, it fails with a message saying why, so you can handle that in the flow. For example: the AP is unreachable, it doesn't know the tag, or a JSON template is invalid.
 
@@ -74,6 +76,14 @@ If a card can't do its job, it fails with a message saying why, so you can handl
 |---|---|---|
 | A button on the tag was pressed | A tag with buttons woke up because a button was pressed. | Button number (1–3) |
 | A tag stopped checking in | The AP hasn't heard from a tag well past its expected check-in. It waits at least 15 minutes, or half the tag's own interval if that is longer, and fires once per silence. | Minutes overdue |
+| The access point went offline | The app has had no connection to the AP for about 3 minutes. Fires once per outage. | |
+| The access point is back online | The connection is restored after the AP was reported offline. Can be up to 5 minutes late. | |
+
+### Conditions
+
+| Card | When it is true |
+|---|---|
+| The tag is checking in | The AP heard from the tag on time, with the same margin as the trigger above. Fails if the AP is unreachable. |
 
 ## Troubleshooting
 

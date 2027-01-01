@@ -1,7 +1,7 @@
 {
   "_comment": "This file is generated. Please edit .homeycompose/app.json instead.",
   "id": "nl.wiggert.OpenEPaperLink",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "platforms": [
@@ -70,6 +70,28 @@
   "brandColor": "#9b9b9b",
   "flow": {
     "triggers": [
+      {
+        "title": {
+          "en": "The access point went offline",
+          "nl": "Het access point is offline gegaan"
+        },
+        "hint": {
+          "en": "Fires once when the app has had no connection to the access point for about 3 minutes. A quick restart of the access point does not trigger it.",
+          "nl": "Gaat één keer af wanneer de app ongeveer 3 minuten geen verbinding met het access point heeft. Een snelle herstart van het access point telt niet mee."
+        },
+        "id": "ap-offline"
+      },
+      {
+        "title": {
+          "en": "The access point is back online",
+          "nl": "Het access point is weer online"
+        },
+        "hint": {
+          "en": "Fires when the connection is restored after the access point was reported offline. The app retries at most every 5 minutes, so this can be a few minutes late.",
+          "nl": "Gaat af wanneer de verbinding hersteld is nadat het access point als offline was gemeld. De app probeert het minstens elke 5 minuten opnieuw, dus dit kan een paar minuten later zijn."
+        },
+        "id": "ap-online"
+      },
       {
         "title": {
           "en": "A button on the tag was pressed",
@@ -150,6 +172,38 @@
           }
         ],
         "id": "tag-timed-out"
+      }
+    ],
+    "conditions": [
+      {
+        "title": {
+          "en": "The tag !{{is|is not}} checking in",
+          "nl": "De tag checkt !{{wel|niet}} in"
+        },
+        "titleFormatted": {
+          "en": "[[Id]] !{{is|is not}} checking in",
+          "nl": "[[Id]] checkt !{{wel|niet}} in"
+        },
+        "hint": {
+          "en": "Asks the access point whether it heard from the tag on time. Tags sleep between check-ins, so a grace period of at least 15 minutes, or half the tag's own interval if that is longer, is allowed.",
+          "nl": "Vraagt het access point of het op tijd van de tag heeft gehoord. Tags slapen tussen check-ins door, dus er geldt een marge van minimaal 15 minuten, of de helft van het eigen interval als dat langer is."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "Id",
+            "title": {
+              "en": "Tag",
+              "nl": "Tag"
+            },
+            "filter": "driver_id=solum-29|solum-154|newton-m3-29|solum-42|m2-29-uc8151|m2-74|tag",
+            "placeholder": {
+              "en": "The tag to check",
+              "nl": "De tag die gecontroleerd moet worden"
+            }
+          }
+        ],
+        "id": "tag-checking-in"
       }
     ],
     "actions": [
@@ -391,6 +445,47 @@
           }
         ],
         "id": "led-flash"
+      },
+      {
+        "title": {
+          "en": "Restart the access point",
+          "nl": "Herstart het access point"
+        },
+        "hint": {
+          "en": "Restarts the OpenEPaperLink access point set in the app settings. It is unreachable for a short while afterwards, so flow cards that run in that time fail.",
+          "nl": "Herstart het OpenEPaperLink access point uit de app-instellingen. Het is daarna korte tijd onbereikbaar, dus flowkaarten die dan draaien mislukken."
+        },
+        "id": "reboot-ap"
+      },
+      {
+        "title": {
+          "en": "Refresh the tag",
+          "nl": "Ververs de tag"
+        },
+        "titleFormatted": {
+          "en": "Refresh [[Id]]",
+          "nl": "Ververs [[Id]]"
+        },
+        "hint": {
+          "en": "Has the access point build the current content of the tag again, for example to fetch the latest weather. The tag shows the result at its next check-in.",
+          "nl": "Laat het access point de huidige inhoud van de tag opnieuw opbouwen, bijvoorbeeld om het nieuwste weer op te halen. De tag toont het resultaat bij de volgende check-in."
+        },
+        "args": [
+          {
+            "type": "device",
+            "name": "Id",
+            "title": {
+              "en": "Tag",
+              "nl": "Tag"
+            },
+            "filter": "driver_id=solum-29|solum-154|newton-m3-29|solum-42|m2-29-uc8151|m2-74|tag",
+            "placeholder": {
+              "en": "The tag to refresh",
+              "nl": "De tag die ververst moet worden"
+            }
+          }
+        ],
+        "id": "refresh-tag"
       },
       {
         "title": {
@@ -850,6 +945,7 @@
         "id": "show-remote-jsontemplate"
       },
       {
+        "deprecated": true,
         "title": {
           "en": "Display an RSS Feed",
           "nl": "Toon een RSS Feed"
