@@ -1,0 +1,29 @@
+{
+  "title": {
+    "en": "The tag !{{is|is not}} checking in",
+    "nl": "De tag checkt !{{wel|niet}} in"
+  },
+  "titleFormatted": {
+    "en": "[[Id]] !{{is|is not}} checking in",
+    "nl": "[[Id]] checkt !{{wel|niet}} in"
+  },
+  "hint": {
+    "en": "Asks the access point whether it heard from the tag on time. Tags sleep between check-ins, so a grace period of at least 15 minutes, or half the tag's own interval if that is longer, is allowed.",
+    "nl": "Vraagt het access point of het op tijd van de tag heeft gehoord. Tags slapen tussen check-ins door, dus er geldt een marge van minimaal 15 minuten, of de helft van het eigen interval als dat langer is."
+  },
+  "args": [
+    {
+      "type": "device",
+      "name": "Id",
+      "title": {
+        "en": "Tag",
+        "nl": "Tag"
+      },
+      "filter": "driver_id=solum-29|solum-154|newton-m3-29|solum-42|m2-29-uc8151|m2-74|tag",
+      "placeholder": {
+        "en": "The tag to check",
+        "nl": "De tag die gecontroleerd moet worden"
+      }
+    }
+  ]
+}

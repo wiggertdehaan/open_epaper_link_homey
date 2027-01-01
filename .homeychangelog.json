@@ -31,5 +31,9 @@
     "en": "Every display now shows its model, size, colours and rotation on the device page. Flow cards now report an error when the access point cannot be reached or is not set up correctly, instead of appearing to succeed, so a flow that failed silently before may now show an error. The refresh interval you choose on the image card is now actually used.",
     "nl": "Elk display toont nu zijn model, grootte, kleuren en rotatie op de apparaatpagina. Flowkaarten geven nu een fout als het access point niet bereikbaar of niet goed ingesteld is, in plaats van schijnbaar te slagen; een flow die eerder stilletjes mislukte kan dus nu een fout tonen. Het verversingsinterval dat je op de afbeeldingskaart kiest wordt nu ook echt gebruikt.",
     "sv": "Varje display visar nu sin modell, storlek, färger och rotation på enhetssidan. Flowkort ger nu ett fel när accesspunkten inte kan nås eller inte är rätt inställd, i stället för att se ut att lyckas, så ett flöde som tidigare misslyckades i tysthet kan nu visa ett fel. Uppdateringsintervallet du väljer på bildkortet används nu också på riktigt."
+  },
+  "2.1.0": {
+    "en": "New flow cards: restart the access point, refresh a tag, check whether a tag is still checking in, and get a trigger when the access point goes offline or comes back. The RSS card, which did not work, is no longer offered for new flows.",
+    "nl": "Nieuwe flowkaarten: herstart het access point, ververs een tag, controleer of een tag nog incheckt, en krijg een trigger wanneer het access point offline gaat of terugkomt. De RSS-kaart, die niet werkte, wordt niet meer aangeboden voor nieuwe flows."
   }
 }

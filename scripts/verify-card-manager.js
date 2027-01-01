@@ -65,6 +65,7 @@ function multipartFields(body) {
 (async () => {
   const requests = [];
   let failNext = false;
+  let dropNext = false;
 
   const ap = http.createServer((req, res) => {
     let body = '';
@@ -76,6 +77,12 @@ function multipartFields(body) {
       requests.push({
         method: req.method, path: url.pathname, query: url.searchParams, body,
       });
+
+      if (dropNext) {
+        dropNext = false;
+        req.socket.destroy();
+        return;
+      }
 
       if (failNext) {
         failNext = false;
@@ -112,6 +119,7 @@ function multipartFields(body) {
   const manager = new CardManager({
     log: () => {},
     getGateway: () => configured,
+    apNow: () => Date.now(),
     homey: { __: translate },
   });
 
@@ -223,6 +231,38 @@ function multipartFields(body) {
   const uploadsBeforeRemote = requests.filter((r) => r.path === '/jsonupload').length;
   await manager.cardShowRemoteJSON({ Id: device(), RemoteURL: `http://${gateway}/template-ok` });
   checks.push(['a good remote template is sent', requests.filter((r) => r.path === '/jsonupload').length === uploadsBeforeRemote + 1]);
+
+  // Restart and refresh
+  await manager.cardRebootAP();
+  let sent = requests[requests.length - 1];
+  checks.push(['the restart card posts to /reboot', sent.method === 'POST' && sent.path === '/reboot']);
+  failNext = true;
+  checks.push(['a refused restart fails the card', Boolean(await rejects(() => manager.cardRebootAP()))]);
+  dropNext = true;
+  checks.push(['an AP that restarts before answering is fine', await rejects(() => manager.cardRebootAP()) === null]);
+
+  await manager.cardRefreshTag({ Id: device() });
+  sent = requests[requests.length - 1];
+  checks.push(['the refresh card sends the refresh command',
+    sent.method === 'POST' && sent.path === '/tag_cmd' && sent.body === `mac=${MAC}&cmd=refresh`]);
+  const beforeUnknown = requests.filter((r) => r.path === '/tag_cmd').length;
+  const unknownRefresh = await rejects(() => manager.cardRefreshTag({ Id: device('0000000000000000') }));
+  checks.push(['refreshing an unknown tag fails without sending anything',
+    /does not know/.test(unknownRefresh) && requests.filter((r) => r.path === '/tag_cmd').length === beforeUnknown]);
+
+  // Checking in or not
+  const seconds = Math.floor(Date.now() / 1000);
+  const checkingIn = (lastseen, nextcheckin) => {
+    Object.assign(TAG, { lastseen, nextcheckin });
+    return manager.cardTagCheckingIn({ Id: device() });
+  };
+  checks.push(['a tag on schedule is checking in', await checkingIn(seconds - 60, seconds + 600) === true]);
+  checks.push(['a tag within its grace period still is', await checkingIn(seconds - 900, seconds - 300) === true]);
+  checks.push(['a tag long overdue is not', await checkingIn(seconds - 7200, seconds - 3600) === false]);
+  checks.push(['a tag that was never heard from is not', await checkingIn(0, 0) === false]);
+  failNext = true;
+  checks.push(['with the AP failing the condition fails, not answers',
+    Boolean(await rejects(() => checkingIn(seconds, seconds + 600)))]);
 
   // The app passes card errors on to Homey
   const app = Object.create(MyApp.prototype);

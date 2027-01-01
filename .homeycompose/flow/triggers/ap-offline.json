@@ -1,0 +1,10 @@
+{
+  "title": {
+    "en": "The access point went offline",
+    "nl": "Het access point is offline gegaan"
+  },
+  "hint": {
+    "en": "Fires once when the app has had no connection to the access point for about 3 minutes. A quick restart of the access point does not trigger it.",
+    "nl": "Gaat één keer af wanneer de app ongeveer 3 minuten geen verbinding met het access point heeft. Een snelle herstart van het access point telt niet mee."
+  }
+}

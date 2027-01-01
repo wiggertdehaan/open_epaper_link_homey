@@ -4,6 +4,7 @@ const FormData = require('form-data');
 const qs = require('qs');
 const { http } = require('./lib/http');
 const { normalizeMac } = require('./lib/devices');
+const tagTimeout = require('./lib/tagTimeout');
 
 /**
  * The action cards that change what a tag shows.
@@ -603,6 +604,52 @@ class CardManager {
       this.homey.log('CardManager: cardLedFlash failed:', error.message);
       throw new Error(this.t('errors.requestFailed', { gateway, error: error.message }));
     }
+  }
+
+  // Restarts the AP itself
+  async cardRebootAP() {
+    this.homey.log('CardManager: cardRebootAP');
+    const gateway = this.requireGateway();
+
+    try {
+      await http.post(`http://${gateway}/reboot`);
+    } catch (error) {
+      // The AP can go down before its answer is out. The request did arrive
+      // then, so a dropped connection is the restart, not a failure.
+      if (error.code === 'ECONNRESET') return;
+      this.homey.log('CardManager: cardRebootAP failed:', error.message);
+      throw new Error(this.t('errors.requestFailed', { gateway, error: error.message }));
+    }
+  }
+
+  // Has the AP build the tag's current content again
+  async cardRefreshTag(args) {
+    this.homey.log('CardManager: cardRefreshTag');
+    const gateway = this.requireGateway();
+    const mac = args.Id.getData().id;
+
+    // First, so a tag the AP does not know fails with a message saying so.
+    await this.fetchTag(mac);
+
+    try {
+      await http.post(`http://${gateway}/tag_cmd`, qs.stringify({ mac, cmd: 'refresh' }), {
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      });
+    } catch (error) {
+      this.homey.log('CardManager: cardRefreshTag failed:', error.message);
+      throw new Error(this.t('errors.requestFailed', { gateway, error: error.message }));
+    }
+  }
+
+  /**
+   * Condition: has the tag checked in on time?
+   *
+   * Asks the AP rather than using the state kept for the timeout trigger, so
+   * an unreachable AP fails the card instead of answering with old news.
+   */
+  async cardTagCheckingIn(args) {
+    const tag = await this.fetchTag(args.Id.getData().id);
+    return Number(tag.lastseen) > 0 && !tagTimeout.isTimedOut(tag, this.homey.apNow());
   }
 
   async SaveJSON(data) {

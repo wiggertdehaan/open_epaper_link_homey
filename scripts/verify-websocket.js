@@ -4,8 +4,8 @@
 /**
  * Covers the app's websocket connection to the AP: that tearing it down can
  * never crash the app, that a connection which has silently died is noticed,
- * that reconnects back off, and that a `sys` frame is applied before the tags
- * in the same frame.
+ * that reconnects back off, that a `sys` frame is applied before the tags in
+ * the same frame, and that flows hear about an outage once.
  *
  * Run: node scripts/verify-websocket.js
  */
@@ -47,7 +47,9 @@ function makeHomey(gateway) {
   const store = { gateway };
   const listeners = {};
   const emit = (event, key) => (listeners[event] || []).forEach((fn) => fn(key));
+  const fired = [];
   const homey = {
+    fired,
     // When set, timers fire almost at once and record what they asked for.
     fast: false,
     settings: {
@@ -68,6 +70,12 @@ function makeHomey(gateway) {
     clearInterval: (t) => clearInterval(t),
     flow: {
       getActionCard: (id) => ({ id, registerRunListener() {} }),
+      getConditionCard: (id) => ({ id, registerRunListener() {} }),
+      getTriggerCard: (id) => ({
+        trigger: async () => {
+          fired.push(id);
+        },
+      }),
       getDeviceTriggerCard: () => ({ trigger: async () => {} }),
     },
     drivers: {
@@ -186,6 +194,57 @@ function listen(server) {
   await app4.onUninit();
   talker.close();
   mute.close();
+
+  // 5. An outage: reported once, not again after an app restart, and followed
+  //    by one report that the AP is back. Short ones are not reported.
+  const gone = net.createServer();
+  const gonePort = await listen(gone);
+  gone.close();
+  const shorten = (app) => {
+    app.apOfflineGraceMs = 100;
+    app.apOfflineConfirmMs = 100;
+    app.clearOfflineTimer();
+    app.startOfflineTimer();
+  };
+
+  const app5 = await makeApp(`127.0.0.1:${gonePort}`);
+  const { homey } = app5;
+  shorten(app5);
+  await wait(120);
+  const beforeConfirm = homey.fired.length;
+  await wait(300);
+  checks.push(['an outage is not reported before the last attempt', beforeConfirm === 0]);
+  checks.push(['an outage is reported once', homey.fired.join() === 'ap-offline']);
+  await app5.onUninit();
+
+  const app6 = new MyApp();
+  app6.homey = homey;
+  await app6.onInit();
+  shorten(app6);
+  await wait(300);
+  checks.push(['an app restart does not report it again', homey.fired.join() === 'ap-offline']);
+
+  const back = new WebSocketServer({ port: gonePort, host: '127.0.0.1' });
+  await new Promise((resolve) => back.once('listening', resolve));
+  app6.WebSocketReader();
+  await wait(300);
+  checks.push(['the AP coming back is reported once', homey.fired.join() === 'ap-offline,ap-online']);
+
+  // Dropped, with the AP still there: the last attempt finds it, although the
+  // next regular reconnect is 5 s away.
+  app6.apOfflineConfirmMs = 1000;
+  for (const client of back.clients) client.terminate();
+  await wait(1500);
+  checks.push(['an AP that is back in time is not reported',
+    homey.fired.length === 2 && Boolean(app6.socket) && !app6.offlineTimer]);
+
+  for (const client of back.clients) client.terminate();
+  await wait(20);
+  const armed = Boolean(app6.offlineTimer);
+  homey.settings.unset('gateway');
+  checks.push(['removing the address cancels the countdown', armed && !app6.offlineTimer]);
+  await app6.onUninit();
+  back.close();
 
   checks.push(['no uncaught exception anywhere', uncaught === null]);
   if (uncaught) console.log('uncaught:', uncaught.message);
