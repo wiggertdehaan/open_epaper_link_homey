@@ -50,9 +50,13 @@ class TagManager {
     // last wake-up reason seen per tag, so a press is reported once rather
     // than on every websocket broadcast that repeats the same check-in
     this.lastWakeup = new Map();
-    // hash of the framebuffer last rendered per tag, so an unchanged image
-    // is not downloaded and decoded again on every websocket reconnect
+    // the picture last rendered per tag ({ content, path }), so an unchanged
+    // image is not downloaded and decoded again on every websocket reconnect,
+    // nor once more for a second device paired to the same tag
     this.lastRendered = new Map();
+    // the content each device's camera Image was last updated with. Kept per
+    // device: one tag can be paired on two drivers, and both need telling.
+    this.lastShown = new WeakMap();
     // when the informational settings were last written, per tag
     this.lastInfoWrite = new Map();
     // the newest update waiting per tag, and the worker processing each tag
@@ -351,24 +355,40 @@ class TagManager {
     // framebuffer and had not changed.
     //
     // The all-zero hash means the AP has no digest for this tag, so it
-    // says nothing about whether the content changed; those always render.
-    const mac = normalizeMac(tag.mac);
-    const hash = tag.hash && tag.hash !== NO_HASH ? tag.hash : null;
-    if (hash && this.lastRendered.get(mac) === hash) {
-      try {
-        if (fs.existsSync(device.getScreenshotPath())) {
-          this.homey.log(`Image for tag ${tag.mac} is unchanged (hash ${hash}), skipping`);
-          return;
-        }
-      } catch {
-        // Cannot tell whether the file is there; fall through and render.
+    // says nothing about whether the content changed. Those render on every
+    // update: the update itself (the tag object) stands in for the hash, so
+    // that devices sharing the tag still share the one render.
+    const content = tag.hash && tag.hash !== NO_HASH ? tag.hash : tag;
+    const rendered = this.lastRendered.get(normalizeMac(tag.mac));
+    if (rendered && rendered.content === content && fs.existsSync(rendered.path)) {
+      if (this.lastShown.get(device) === content) {
+        this.homey.log(`Image for tag ${tag.mac} is unchanged, skipping`);
+        return;
       }
+      // Rendered already, but not shown on this device yet.
+      await this.showImage(device, tag, rendered);
+      return;
     }
 
-    await this.renderLimit(() => this.renderTagImage(device, tag, tagType, hash));
+    await this.renderLimit(() => this.renderTagImage(device, tag, tagType, content));
   }
 
-  async renderTagImage(device, tag, tagType, hash) {
+  /** Points a device's camera Image at a picture that has been rendered. */
+  async showImage(device, tag, { content, path }) {
+    try {
+      // Reuses the device's own registered Image (created once,
+      // cached on the device) instead of registering a new one on
+      // every update.
+      await device.updateCameraImage(path);
+      this.lastShown.set(device, content);
+      this.homey.log('Image updated for tag:', tag.mac);
+    } catch (error) {
+      // Not recorded as shown, so the next check-in tries again.
+      this.homey.log(`Could not update the camera image for tag ${tag.mac}:`, error);
+    }
+  }
+
+  async renderTagImage(device, tag, tagType, content) {
     const data = await this.downloadRawImage(tag);
     if (!data || data.length === 0) {
       return;
@@ -415,20 +435,16 @@ class TagManager {
       await fs.promises.writeFile(temporary, png);
       // eslint-disable-next-line node/no-unsupported-features/node-builtins
       await fs.promises.rename(temporary, path);
-
-      // Reuses the device's own registered Image (created once,
-      // cached on the device) instead of registering a new one on
-      // every update.
-      await device.updateCameraImage(path);
-
-      if (hash) this.lastRendered.set(normalizeMac(tag.mac), hash);
-
-      this.homey.log('Image updated for tag:', tag.mac);
     } catch (error) {
       this.homey.log('Error processing image:', error);
       // eslint-disable-next-line node/no-unsupported-features/node-builtins
       await fs.promises.unlink(temporary).catch(() => {});
+      return;
     }
+
+    const rendered = { content, path };
+    this.lastRendered.set(normalizeMac(tag.mac), rendered);
+    await this.showImage(device, tag, rendered);
   }
 
   createSquareImage(originalImage) {
