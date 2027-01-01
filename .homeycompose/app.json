@@ -1,6 +1,6 @@
 {
   "id": "nl.wiggert.OpenEPaperLink",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "compatibility": ">=12.4.0",
   "sdk": 3,
   "platforms": [
@@ -18,6 +18,10 @@
     "discoverGateway": {
       "method": "GET",
       "path": "/discoverGateway"
+    },
+    "setGateway": {
+      "method": "PUT",
+      "path": "/gateway"
     }
   },
   "name": {

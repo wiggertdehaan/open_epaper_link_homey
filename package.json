@@ -1,25 +1,29 @@
 {
   "name": "nl.wiggert.OpenEPaperLink",
-  "version": "1.0.0",
+  "version": "2.0.1",
   "main": "app.js",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
-    "lint": "eslint --ext .js,.ts --ignore-path .gitignore ."
+    "lint": "eslint --ext .js,.ts --ignore-path .gitignore .",
+    "test": "node scripts/run-checks.js"
   },
   "devDependencies": {
     "@tsconfig/node16": "^16.1.1",
-    "@types/homey": "npm:homey-apps-sdk-v3-types@^0.3.5",
+    "@types/homey": "npm:homey-apps-sdk-v3-types@^1.8.4",
     "@types/node": "^20.10.5",
     "eslint": "^8.57.1",
     "eslint-config-athom": "^4.0.1"
   },
   "dependencies": {
-    "axios": "^1.20.0",
-    "form-data": "^4.0.6",
-    "jimp": "^1.6.1",
-    "qs": "^6.16.0",
-    "ws": "^8.21.3"
+    "axios": "^1.23.0",
+    "form-data": "^4.0.7",
+    "jimp": "^1.7.0",
+    "qs": "^6.17.2",
+    "ws": "^8.23.4"
+  },
+  "overrides": {
+    "sax": "^1.8.1"
   }
 }

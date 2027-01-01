@@ -53,10 +53,7 @@ const device = {
   },
 };
 
-const manager = Object.create(TagManager.prototype);
-manager.homey = { log: () => {} };
-manager.gateway = '127.0.0.1';
-manager.lastRendered = new Map();
+const manager = new TagManager({ log: () => {}, getGateway: () => '127.0.0.1' });
 manager.downloadRawImage = async () => {
   downloads++; return FRAME;
 };
@@ -85,10 +82,41 @@ const tagAt = (hash) => ({ mac: 'AABBCCDDEEFF0001', hwType: 1, hash });
   // A screenshot that has gone missing must be rendered again even on a hit.
   fs.unlinkSync(screenshot);
   await manager.UpdateTagImage(device, tagAt('00000000000000000000000000000000'), TAG_TYPE);
-  manager.lastRendered.set('AABBCCDDEEFF0001', HASH);
+  manager.lastRendered.set('AABBCCDDEEFF0001', { content: HASH, path: screenshot });
   fs.unlinkSync(screenshot);
   await manager.UpdateTagImage(device, tagAt(HASH), TAG_TYPE);
   const afterMissing = { downloads };
+
+  // One tag paired on two drivers: one render per update, shown on both.
+  const shown = { a: 0, b: 0 };
+  let failB = false;
+  const twin = (name) => ({
+    getData: () => ({ id: 'AABBCCDDEEFF0001' }),
+    getSettings: () => ({}),
+    setSettings: async () => {},
+    setCapabilityValue: async () => {},
+    getScreenshotPath: () => screenshot,
+    updateCameraImage: async () => {
+      if (name === 'b' && failB) throw new Error('camera failed');
+      shown[name]++;
+    },
+  });
+  const [a, b] = [twin('a'), twin('b')];
+  const drivers = { one: { getDevices: () => ({ a }) }, two: { getDevices: () => ({ b }) } };
+  const pairChecks = [];
+  const update = async (label, hash, expected) => {
+    const before = { downloads, ...shown };
+    await manager.updateTags([tagAt(hash)], drivers, async () => TAG_TYPE);
+    const got = [downloads - before.downloads, shown.a - before.a, shown.b - before.b].join();
+    pairChecks.push([label, got === expected]);
+  };
+  await update('two devices on one tag: one render, both updated', 'aa', '1,1,1');
+  await update('the same hash again touches neither', 'aa', '0,0,0');
+  await update('without a hash: still one render, both updated', '00000000000000000000000000000000', '1,1,1');
+  failB = true;
+  await update('one camera image failing does not stop the other', 'bb', '1,1,0');
+  failB = false;
+  await update('the failed one is retried without rendering again', 'bb', '0,0,1');
 
   console.log(`first render        downloads=${afterFirst.downloads} camera=${afterFirst.cameraUpdates} file=${afterFirst.file}`);
   console.log(`same hash again     downloads=${afterRepeat.downloads} camera=${afterRepeat.cameraUpdates}`);
@@ -105,6 +133,7 @@ const tagAt = (hash) => ({ mac: 'AABBCCDDEEFF0001', hwType: 1, hash });
     ['a changed hash renders again', afterChange.downloads === 2 && afterChange.cameraUpdates === 2],
     ['an all-zero hash is never cached', afterZero.downloads === 4],
     ['a missing screenshot is rendered again', afterMissing.downloads === 6],
+    ...pairChecks,
   ];
 
   let failures = 0;
