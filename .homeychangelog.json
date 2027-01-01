@@ -28,8 +28,8 @@
     "nl": "Tagafbeeldingen worden nu goed weergegeven in plaats van ruis, en alle tags die je access point kent verschijnen bij het koppelen, niet alleen de eerste pagina. Een display toevoegen vereist niet langer dat je het juiste model uit een lijst kiest: één koppelscherm dekt elk tagtype. Je access point kun je nu ook als apparaat toevoegen, met wifi-signaal, bedrijfstijd en het aantal bekende tags. Nieuwe flowkaarten laten de LED van een tag knipperen, reageren op de knoppen, en gaan af als een tag zich niet meer meldt. Per tag kun je nu de temperatuurmeting corrigeren, zien wanneer hij voor het laatst gehoord is, en de afbeeldingspreview uitzetten. Homey heeft ook veel minder te doen: een afbeelding die niet veranderd is wordt niet opnieuw opgehaald en gedecodeerd. Vereist Homey-firmware 12.4.0 of nieuwer."
   },
   "2.0.1": {
-    "en": "Every display now shows its model, size, colours and rotation on the device page.",
-    "nl": "Elk display toont nu zijn model, grootte, kleuren en rotatie op de apparaatpagina.",
-    "sv": "Varje display visar nu sin modell, storlek, färger och rotation på enhetssidan."
+    "en": "Every display now shows its model, size, colours and rotation on the device page. Flow cards now report an error when the access point cannot be reached or is not set up correctly, instead of appearing to succeed, so a flow that failed silently before may now show an error. The refresh interval you choose on the image card is now actually used.",
+    "nl": "Elk display toont nu zijn model, grootte, kleuren en rotatie op de apparaatpagina. Flowkaarten geven nu een fout als het access point niet bereikbaar of niet goed ingesteld is, in plaats van schijnbaar te slagen; een flow die eerder stilletjes mislukte kan dus nu een fout tonen. Het verversingsinterval dat je op de afbeeldingskaart kiest wordt nu ook echt gebruikt.",
+    "sv": "Varje display visar nu sin modell, storlek, färger och rotation på enhetssidan. Flowkort ger nu ett fel när accesspunkten inte kan nås eller inte är rätt inställd, i stället för att se ut att lyckas, så ett flöde som tidigare misslyckades i tysthet kan nu visa ett fel. Uppdateringsintervallet du väljer på bildkortet används nu också på riktigt."
   }
 }
