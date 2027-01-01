@@ -17,10 +17,13 @@
     "eslint-config-athom": "^4.0.1"
   },
   "dependencies": {
-    "axios": "^1.22.0",
-    "form-data": "^4.0.6",
+    "axios": "^1.23.0",
+    "form-data": "^4.0.7",
     "jimp": "^1.7.0",
-    "qs": "^6.17.1",
-    "ws": "^8.23.1"
+    "qs": "^6.17.2",
+    "ws": "^8.23.4"
+  },
+  "overrides": {
+    "sax": "^1.8.1"
   }
 }

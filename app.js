@@ -27,6 +27,9 @@ const WS_IDLE_TIMEOUT_MS = 60 * 1000;
 const WS_PING_AFTER_MS = 20 * 1000;
 const WS_WATCHDOG_INTERVAL_MS = 10 * 1000;
 const WS_HANDSHAKE_TIMEOUT_MS = 15 * 1000;
+// The AP's frames are a few kB. ws accepts 100 MB by default, which is more
+// memory than a Homey app has; a larger frame closes the connection instead.
+const WS_MAX_PAYLOAD_BYTES = 2 * 1024 * 1024;
 
 // Reconnect delay: starts short, doubles on each failure, resets once a
 // connection opens. An AP that is off for a day is not asked every 5 seconds.
@@ -416,7 +419,10 @@ class MyApp extends Homey.App {
 
     const url = `ws://${gateway}/ws`;
     this.log('Connecting to websocket:', url);
-    const socket = new WebSocket(url, { handshakeTimeout: WS_HANDSHAKE_TIMEOUT_MS });
+    const socket = new WebSocket(url, {
+      handshakeTimeout: WS_HANDSHAKE_TIMEOUT_MS,
+      maxPayload: WS_MAX_PAYLOAD_BYTES,
+    });
     this.socket = socket;
     this.lastSocketActivity = Date.now();
 
